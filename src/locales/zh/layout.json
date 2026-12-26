@@ -2,7 +2,8 @@
   "components": {
     "navigation": {
       "tabs": {
-        "home": "首 页",
+        "smartRoute": "智 能",
+        "home": "概 览",
         "proxies": "代 理",
         "profiles": "订 阅",
         "connections": "连 接",

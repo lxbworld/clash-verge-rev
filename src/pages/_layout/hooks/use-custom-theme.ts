@@ -205,11 +205,13 @@ export const useCustomTheme = () => {
 
     const rootEle = document.documentElement
     if (rootEle) {
-      const backgroundColor = mode === 'light' ? '#ECECEC' : dt.background_color
-      const selectColor = mode === 'light' ? '#f5f5f5' : '#3E3E3E'
-      const scrollColor = mode === 'light' ? '#90939980' : '#555555'
+      const backgroundColor = mode === 'light' ? '#F4F6FB' : '#0B1120'
+      const selectColor = mode === 'light' ? '#E2E8F0' : '#1E293B'
+      const scrollColor = mode === 'light' ? '#94A3B880' : '#47556980'
       const dividerColor =
-        mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.06)'
+        mode === 'light'
+          ? 'rgba(15, 23, 42, 0.08)'
+          : 'rgba(148, 163, 184, 0.14)'
       rootEle.style.setProperty('--divider-color', dividerColor)
       rootEle.style.setProperty('--background-color', backgroundColor)
       rootEle.style.setProperty('--selection-color', selectColor)

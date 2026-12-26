@@ -2,7 +2,8 @@
   "components": {
     "navigation": {
       "tabs": {
-        "home": "Home",
+        "smartRoute": "Smart",
+        "home": "Overview",
         "proxies": "Proxies",
         "profiles": "Profiles",
         "connections": "Connections",

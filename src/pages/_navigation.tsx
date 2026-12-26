@@ -1,3 +1,4 @@
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
 import DnsOutlinedIcon from '@mui/icons-material/DnsOutlined'
 import ForkRightOutlinedIcon from '@mui/icons-material/ForkRightOutlined'
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
@@ -25,6 +26,7 @@ import ProfilePage from './profiles'
 import ProxyPage from './proxies'
 import RulesPage from './rules'
 import SettingPage from './settings'
+import SmartRoutePage from './smart-route'
 import UnlockPage from './unlock'
 
 type NavigationItem = {
@@ -35,6 +37,14 @@ type NavigationItem = {
 }
 
 export const navItems: NavigationItem[] = [
+  {
+    ...navigationItems.smartRoute,
+    icon: [
+      <AutoAwesomeOutlinedIcon key="mui" />,
+      <AutoAwesomeOutlinedIcon key="svg" />,
+    ],
+    Component: SmartRoutePage,
+  },
   {
     ...navigationItems.home,
     icon: [<HomeOutlinedIcon key="mui" />, <HomeSvg key="svg" />],

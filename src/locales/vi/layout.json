@@ -2,6 +2,7 @@
   "components": {
     "navigation": {
       "tabs": {
+        "smartRoute": "Smart",
         "home": "Trang chủ",
         "proxies": "Proxy",
         "profiles": "Cấu hình",

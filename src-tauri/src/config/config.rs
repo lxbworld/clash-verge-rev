@@ -1,10 +1,11 @@
-use super::{IClashTemp, IProfiles, IVerge, MixedPort, mihomo_yaml};
+use super::{IClashTemp, IProfiles, ISmartRoute, IVerge, MixedPort, mihomo_yaml};
 use crate::core::notify::NoticeStatus;
 use crate::{
     config::{
         prfitem::{build_merge_profile, build_script_profile},
         profiles::{append_to_profile_index, load_profiles, save_profiles},
         runtime::IRuntime,
+        smart_route::{load_smart_route, save_smart_route},
     },
     constants::{files, timing},
     core::{
@@ -34,6 +35,7 @@ pub(crate) struct Config {
     verge_config: Draft<IVerge>,
     profiles_config: Draft<IProfiles>,
     runtime_config: Draft<IRuntime>,
+    smart_route_config: Draft<ISmartRoute>,
 }
 
 static CONFIG_WRITE_LOCK: Mutex<()> = Mutex::const_new(());
@@ -51,6 +53,7 @@ impl Config {
                     verge_config: Draft::new(IVerge::new().await),
                     profiles_config: Draft::new(load_profiles().await),
                     runtime_config: Draft::new(IRuntime::default()),
+                    smart_route_config: Draft::new(load_smart_route().await),
                 }
             })
             .await
@@ -70,6 +73,10 @@ impl Config {
 
     pub async fn runtime() -> Draft<IRuntime> {
         Self::global().await.runtime_config.clone()
+    }
+
+    pub async fn smart_route() -> Draft<ISmartRoute> {
+        Self::global().await.smart_route_config.clone()
     }
 
     /// Serializes transactions sharing configuration draft layers.
@@ -314,7 +321,18 @@ impl Config {
             logging_error!(Type::Config, save_profiles(&profiles.data_arc()).await);
         });
 
-        let _ = tokio::join!(save_clash_task, save_verge_task, save_profiles_task);
+        let save_smart_route_task = AsyncHandler::spawn(|| async {
+            let smart_route = Self::smart_route().await;
+            smart_route.apply();
+            logging_error!(Type::Config, save_smart_route(&smart_route.data_arc()).await);
+        });
+
+        let _ = tokio::join!(
+            save_clash_task,
+            save_verge_task,
+            save_profiles_task,
+            save_smart_route_task
+        );
         logging!(info, Type::Config, "save all draft data finished");
     }
 }

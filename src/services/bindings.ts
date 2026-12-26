@@ -192,6 +192,28 @@ export const commands = {
     }),
   checkMediaUnlockItem: (name: string) =>
     __TAURI_INVOKE<UnlockItem_Serialize>('check_media_unlock_item', { name }),
+  getSmartRouteConfig: () =>
+    __TAURI_INVOKE<ISmartRoute_Serialize>('get_smart_route_config'),
+  saveSmartRouteConfig: (config: ISmartRoute_Deserialize) =>
+    __TAURI_INVOKE<ISmartRoute_Serialize>('save_smart_route_config', {
+      config,
+    }),
+  getSmartRouteStatus: () =>
+    __TAURI_INVOKE<SmartRouteSnapshot_Serialize>('get_smart_route_status'),
+  triggerSmartRouteProbe: (siteId: string | null) =>
+    __TAURI_INVOKE<SmartRouteSnapshot_Serialize>('trigger_smart_route_probe', {
+      siteId,
+    }),
+  pinSmartRouteSiteProxy: (siteId: string, proxyName: string | null) =>
+    __TAURI_INVOKE<SmartRouteSnapshot_Serialize>('pin_smart_route_site_proxy', {
+      siteId,
+      proxyName,
+    }),
+  refreshSmartRouteSubscriptions: (subscriptionId: string | null) =>
+    __TAURI_INVOKE<SmartRouteSnapshot_Serialize>(
+      'refresh_smart_route_subscriptions',
+      { subscriptionId },
+    ),
 }
 
 /* Types */
@@ -331,6 +353,30 @@ export type IProfiles_Deserialize = {
 export type IProfiles_Serialize = {
   current: string | null
   items: PrfItem_Serialize[] | null
+}
+
+export type ISmartRoute = ISmartRoute_Serialize | ISmartRoute_Deserialize
+
+export type ISmartRoute_Deserialize = {
+  enabled?: boolean
+  checkIntervalSecs?: number
+  timeoutMs?: number
+  switchToleranceMs?: number
+  maxConcurrency?: number
+  includeActiveProfileProxies?: boolean
+  subscriptions?: SmartSubscription_Deserialize[]
+  sites?: SmartSiteRule_Deserialize[]
+}
+
+export type ISmartRoute_Serialize = {
+  enabled: boolean
+  checkIntervalSecs: number
+  timeoutMs: number
+  switchToleranceMs: number
+  maxConcurrency: number
+  includeActiveProfileProxies: boolean
+  subscriptions: SmartSubscription_Serialize[]
+  sites: SmartSiteRule_Serialize[]
 }
 
 export type IVerge = IVerge_Serialize | IVerge_Deserialize
@@ -1075,6 +1121,182 @@ export type SidecarFailureSnapshot_Serialize = {
   detail: string | null
 }
 
+export type SmartCandidate =
+  | SmartCandidate_Serialize
+  | SmartCandidate_Deserialize
+
+export type SmartCandidate_Deserialize = {
+  proxyName: string
+  subscriptionName?: string | null
+  delayMs: number
+}
+
+export type SmartCandidate_Serialize = {
+  proxyName: string
+  subscriptionName: string | null
+  delayMs: number
+}
+
+export type SmartRouteSnapshot =
+  | SmartRouteSnapshot_Serialize
+  | SmartRouteSnapshot_Deserialize
+
+export type SmartRouteSnapshot_Deserialize = {
+  enabled: boolean
+  probingAll: boolean
+  totalNodes: number
+  subscriptions: SmartSubscriptionStatus_Deserialize[]
+  sites: SmartSiteStatus_Deserialize[]
+  recentSwitches: SmartSwitchEvent_Deserialize[]
+  lastFullCheckAt?: number | null
+  nextCheckAt?: number | null
+}
+
+export type SmartRouteSnapshot_Serialize = {
+  enabled: boolean
+  probingAll: boolean
+  totalNodes: number
+  subscriptions: SmartSubscriptionStatus_Serialize[]
+  sites: SmartSiteStatus_Serialize[]
+  recentSwitches: SmartSwitchEvent_Serialize[]
+  lastFullCheckAt: number | null
+  nextCheckAt: number | null
+}
+
+export type SmartSiteRule = SmartSiteRule_Serialize | SmartSiteRule_Deserialize
+
+export type SmartSiteRule_Deserialize = {
+  id: string
+  name: string
+  testUrl: string
+  domains?: string[]
+  enabled?: boolean
+  autoSwitch?: boolean
+  pinnedProxy?: string | null
+  intervalSecsOverride?: number | null
+}
+
+export type SmartSiteRule_Serialize = {
+  id: string
+  name: string
+  testUrl: string
+  domains: string[]
+  enabled: boolean
+  autoSwitch: boolean
+  pinnedProxy?: string
+  intervalSecsOverride?: number
+}
+
+export type SmartSiteStatus =
+  | SmartSiteStatus_Serialize
+  | SmartSiteStatus_Deserialize
+
+export type SmartSiteStatus_Deserialize = {
+  siteId: string
+  groupName: string
+  currentProxy?: string | null
+  currentSubscription?: string | null
+  currentDelayMs?: number | null
+  probing: boolean
+  lastCheckedAt?: number | null
+  lastSwitchedAt?: number | null
+  nextCheckAt?: number | null
+  candidateCount: number
+  reachableCount: number
+  topCandidates: SmartCandidate_Deserialize[]
+  lastError?: string | null
+}
+
+export type SmartSiteStatus_Serialize = {
+  siteId: string
+  groupName: string
+  currentProxy: string | null
+  currentSubscription: string | null
+  currentDelayMs: number | null
+  probing: boolean
+  lastCheckedAt: number | null
+  lastSwitchedAt: number | null
+  nextCheckAt: number | null
+  candidateCount: number
+  reachableCount: number
+  topCandidates: SmartCandidate_Serialize[]
+  lastError: string | null
+}
+
+export type SmartSubscription =
+  | SmartSubscription_Serialize
+  | SmartSubscription_Deserialize
+
+export type SmartSubscriptionStatus =
+  | SmartSubscriptionStatus_Serialize
+  | SmartSubscriptionStatus_Deserialize
+
+export type SmartSubscriptionStatus_Deserialize = {
+  id: string
+  name: string
+  providerName: string
+  enabled: boolean
+  nodeCount: number
+  updatedAt?: string | null
+  status: string
+  lastError?: string | null
+}
+
+export type SmartSubscriptionStatus_Serialize = {
+  id: string
+  name: string
+  providerName: string
+  enabled: boolean
+  nodeCount: number
+  updatedAt: string | null
+  status: string
+  lastError: string | null
+}
+
+export type SmartSubscription_Deserialize = {
+  id: string
+  name: string
+  url: string
+  enabled?: boolean
+  updateIntervalSecs?: number
+}
+
+export type SmartSubscription_Serialize = {
+  id: string
+  name: string
+  url: string
+  enabled: boolean
+  updateIntervalSecs: number
+}
+
+export type SmartSwitchEvent =
+  | SmartSwitchEvent_Serialize
+  | SmartSwitchEvent_Deserialize
+
+export type SmartSwitchEvent_Deserialize = {
+  timestamp: number
+  siteId: string
+  siteName: string
+  fromProxy?: string | null
+  fromDelayMs?: number | null
+  toProxy: string
+  toSubscription?: string | null
+  toDelayMs: number
+  reason: string
+}
+
+export type SmartSwitchEvent_Serialize = {
+  timestamp: number
+  siteId: string
+  siteName: string
+  fromProxy: string | null
+  fromDelayMs: number | null
+  toProxy: string
+  toSubscription: string | null
+  toDelayMs: number
+  reason: string
+}
+
 export type SystemInfo = {
   system_name: string
   system_version: string
@@ -1176,6 +1398,7 @@ export type VergeEventPayloads_Deserialize = {
   'profile-update-completed': ProfileUpdatePayload
   'verge://run-state-changed': RunStateView_Deserialize
   'verge://pending-failures-changed': null
+  'verge://smart-route-updated': null
 }
 
 export type VergeEventPayloads_Serialize = {
@@ -1190,6 +1413,7 @@ export type VergeEventPayloads_Serialize = {
   'profile-update-completed': ProfileUpdatePayload
   'verge://run-state-changed': RunStateView_Serialize
   'verge://pending-failures-changed': null
+  'verge://smart-route-updated': null
 }
 
 export type WebDavFile = {

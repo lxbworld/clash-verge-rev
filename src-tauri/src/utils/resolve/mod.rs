@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use crate::{
     config::Config,
     core::{
-        CoreManager, Timer,
+        CoreManager, SmartRouteEngine, Timer,
         handle::Handle,
         hotkey::Hotkey,
         logger,
@@ -93,6 +93,7 @@ async fn resolve_setup() {
     Handle::refresh_clash();
     refresh_tray_menu().await;
     resolve_done();
+    SmartRouteEngine::global().start();
 }
 
 fn init_scheme() {

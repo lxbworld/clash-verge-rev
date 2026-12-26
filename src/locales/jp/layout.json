@@ -2,6 +2,7 @@
   "components": {
     "navigation": {
       "tabs": {
+        "smartRoute": "Smart",
         "home": "ホーム",
         "proxies": "プロキシ",
         "profiles": "プロファイル",

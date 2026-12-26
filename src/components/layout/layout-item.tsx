@@ -41,15 +41,17 @@ export const LayoutItem = (props: Props) => {
         selected={!!match}
         sx={[
           {
-            borderRadius: 2,
+            borderRadius: 2.5,
             marginLeft: 1.25,
-            paddingLeft: 1,
-            paddingRight: 1,
+            paddingLeft: 1.25,
+            paddingRight: 1.25,
             marginRight: 1.25,
             cursor: 'pointer',
+            transition: 'background-color 0.18s ease, color 0.18s ease',
             '& .MuiListItemText-primary': {
               color: 'text.primary',
-              fontWeight: '700',
+              fontWeight: '600',
+              fontSize: '0.92rem',
             },
           },
           expandedColorful && {
@@ -61,13 +63,23 @@ export const LayoutItem = (props: Props) => {
           ({ palette: { mode, primary } }) => {
             const bgcolor =
               mode === 'light'
-                ? alpha(primary.main, 0.15)
-                : alpha(primary.main, 0.35)
-            const color = mode === 'light' ? '#1f1f1f' : '#ffffff'
+                ? alpha(primary.main, 0.12)
+                : alpha(primary.main, 0.24)
+            const color = mode === 'light' ? primary.main : '#FFFFFF'
             return {
-              '&.Mui-selected': { bgcolor },
+              '&.Mui-selected': {
+                bgcolor,
+                boxShadow:
+                  mode === 'light'
+                    ? `inset 3px 0 0 ${primary.main}`
+                    : `inset 3px 0 0 ${primary.light}`,
+              },
               '&.Mui-selected:hover': { bgcolor },
-              '&.Mui-selected .MuiListItemText-primary': { color },
+              '&.Mui-selected .MuiListItemText-primary': {
+                color,
+                fontWeight: '700',
+              },
+              '&.Mui-selected .MuiListItemIcon-root': { color },
             }
           },
         ]}

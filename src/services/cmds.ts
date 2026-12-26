@@ -8,6 +8,7 @@ import { commands } from './bindings'
 import type {
   ChainAction,
   DownloadEvent,
+  ISmartRoute_Serialize as SmartRouteConfig,
   JsonValue,
   ListenerProbe,
   ProxyPortSettings,
@@ -510,4 +511,33 @@ export async function checkMediaUnlock(onComplete: Channel<UnlockItem>) {
 
 export async function checkMediaUnlockItem(name: string) {
   return commands.checkMediaUnlockItem(name)
+}
+
+export async function getSmartRouteConfig() {
+  return commands.getSmartRouteConfig()
+}
+
+export async function saveSmartRouteConfig(config: SmartRouteConfig) {
+  return commands.saveSmartRouteConfig(config)
+}
+
+export async function getSmartRouteStatus() {
+  return commands.getSmartRouteStatus()
+}
+
+export async function triggerSmartRouteProbe(siteId: string | null = null) {
+  return commands.triggerSmartRouteProbe(siteId)
+}
+
+export async function pinSmartRouteSiteProxy(
+  siteId: string,
+  proxyName: string | null,
+) {
+  return commands.pinSmartRouteSiteProxy(siteId, proxyName)
+}
+
+export async function refreshSmartRouteSubscriptions(
+  subscriptionId: string | null = null,
+) {
+  return commands.refreshSmartRouteSubscriptions(subscriptionId)
 }

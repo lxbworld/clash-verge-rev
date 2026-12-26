@@ -8,6 +8,7 @@ mod port;
 mod prfitem;
 pub mod profiles;
 pub mod runtime;
+pub mod smart_route;
 pub(crate) mod snapshot;
 pub(crate) mod tailscale;
 mod verge;
@@ -16,7 +17,7 @@ pub(crate) use self::config::Config;
 pub(crate) use self::prfitem::{
     build_remote_profile, download_subscription, prepare_remote_refresh, read_profile_item_file, subscription_proxy,
 };
-pub use self::{clash::*, encrypt::*, mixed_port::*, profiles::*, verge::*};
+pub use self::{clash::*, encrypt::*, mixed_port::*, profiles::*, smart_route::ISmartRoute, verge::*};
 pub(crate) use clash_verge_config_render::mihomo_yaml;
 pub use clash_verge_profile::{PrfExtra, PrfItem, PrfOption, PrfSelected};
 

@@ -1,5 +1,6 @@
 mod chain;
 pub(crate) mod proxy_chain;
+mod smart_route;
 mod tailscale;
 
 pub(crate) use self::chain::invalidate_chain_item;
@@ -27,6 +28,7 @@ struct ConfigValues {
     render: RenderSettings,
     dns_settings: ProfileDnsSettings,
     tailscale: Option<crate::config::tailscale::TailscaleSettings>,
+    smart_route: crate::config::ISmartRoute,
 }
 
 async fn load_optional_item(item: Option<&PrfItem>) -> Option<Arc<ChainItem>> {
@@ -71,9 +73,11 @@ async fn get_config_values(profile_uid: &str) -> ConfigValues {
     drop(verge_arc);
     drop(verge);
 
+    let smart_route = (**Config::smart_route().await.latest_arc()).clone();
+
     ConfigValues {
         render: RenderSettings {
-            compute_prepend_end: tailscale.is_some(),
+            compute_prepend_end: tailscale.is_some() || smart_route.has_active_routing(),
             clash_config,
             enable_tun,
             enable_builtin,
@@ -87,6 +91,7 @@ async fn get_config_values(profile_uid: &str) -> ConfigValues {
         },
         dns_settings,
         tailscale,
+        smart_route,
     }
 }
 
@@ -212,6 +217,9 @@ pub async fn render_runtime_config(
     }
     if let Some(network) = settings.tailscale {
         tailscale::apply(&mut config, &network, prepend_end)?;
+    }
+    if settings.smart_route.has_active_routing() {
+        smart_route::apply(&mut config, &settings.smart_route, prepend_end)?;
     }
     notify_discarded_keys(discarded_keys);
 
